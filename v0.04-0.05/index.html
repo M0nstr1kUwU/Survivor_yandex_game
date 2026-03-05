@@ -1,23 +1,26 @@
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Выживание на арене</title>
+    <title>Survivors Arena</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="arena_style.css">
 </head>
+
 <body>
     <div class="game-container" id="gameContainer">
         <!-- Шапка с ресурсами (будет видна всегда) -->
         <header class="game-header">
             <div class="resources">
-                <div class="resource-item" id="proviziya">🍞  <span>0</span></div>
-                <div class="resource-item" id="toplivo">⛽  <span>0</span></div>
-                <div class="resource-item" id="instrumenty">🔧  <span>0</span></div>
+                <div class="resource-item" id="proviziya">🍞 <span>0</span></div>
+                <div class="resource-item" id="toplivo">⛽ <span>0</span></div>
+                <div class="resource-item" id="instrumenty">🔧 <span>0</span></div>
             </div>
             <div class="header-right">
                 <span id="currentHeroName">Герой: Не выбран</span>
-            </div> 
+            </div>
         </header>
 
         <!-- Основное рабочее поле (экраны) -->
@@ -67,6 +70,62 @@
                     <!-- Рецепты крафта -->
                 </div>
             </div>
+
+            <!-- Экран 5: Арена (Survivors-style) -->
+            <div class="screen" id="screenArena">
+                <div class="arena-game-container">
+                    <!-- Верхняя панель с информацией -->
+                    <div class="arena-header">
+                        <div class="arena-stats">
+                            <!-- Прогресс бар здоровья -->
+                            <div class="progress-bar-container">
+                                <div class="progress-bar">
+                                    <div class="progress-bar-fill hp" id="arenaHpBar" style="width: 100%"></div>
+                                    <span class="progress-text" id="arenaHpText">100/100</span>
+                                </div>
+                            </div>
+
+                            <!-- Прогресс бар опыта -->
+                            <div class="progress-bar-container">
+                                <div class="progress-bar">
+                                    <div class="progress-bar-fill" id="arenaExpBar" style="width: 0%"></div>
+                                    <span class="progress-text" id="arenaExpText">Ур. 1 (0/100)</span>
+                                </div>
+                            </div>
+
+                            <!-- Навыки -->
+                            <div class="arena-skills">
+                                <div class="skill-slot active">⚔️</div>
+                                <div class="skill-slot">🛡️</div>
+                                <div class="skill-slot">⚡</div>
+                                <div class="skill-slot">❤️</div>
+                            </div>
+
+                            <!-- Таймер -->
+                            <div class="stat">⏱️ <span id="arenaTimer">0:00</span></div>
+                        </div>
+
+                        <button class="pause-btn" id="pauseBtn">⏸️</button>
+                    </div>
+
+                    <!-- Canvas для игры -->
+                    <canvas id="gameCanvas"></canvas>
+
+                    <!-- Джойстик для мобильных устройств -->
+                    <div class="joystick-container" id="joystickContainer">
+                        <div class="joystick-base">
+                            <div class="joystick-thumb" id="joystickThumb"></div>
+                        </div>
+                    </div>
+
+                    <!-- Пауза/меню выхода -->
+                    <div class="pause-menu" id="pauseMenu" style="display: none;">
+                        <h3>Пауза</h3>
+                        <button class="resume-btn" id="resumeBtn">Продолжить</button>
+                        <button class="exit-arena-btn" id="exitArenaBtn">Выйти с арены</button>
+                    </div>
+                </div>
+            </div>
         </main>
 
         <!-- Нижняя навигация -->
@@ -78,6 +137,7 @@
         </nav>
     </div>
 
+    <!-- Модальное окно (для инвентаря/экипировки позже) -->
     <div class="modal" id="heroModal">
         <div class="modal-content">
             <span class="close-modal">&times;</span>
@@ -85,12 +145,44 @@
         </div>
     </div>
 
-    <script src="js/core/Item.js"></script>
-    <script src="js/core/Hero.js"></script>
-    <script src="js/core/Recipe.js"></script>
-    <script src="js/core/GameState.js"></script>
-    <script src="js/ui/ShopScreen.js"></script>
-    <script src="js/ui/UIManager.js"></script>
-    <script src="js/game.js"></script>
+        <!-- Конфигурации - ДОБАВЛЯЕМ В ПРАВИЛЬНОМ ПОРЯДКЕ -->
+                <!-- Конфигурации -->
+        <script src="js/config/heroClasses.js"></script>
+        <script src="js/config/enemyTypes.js"></script>
+        <script src="js/config/weapons.js"></script>
+        <script src="js/config/skills.js"></script>
+        <script src="js/config/locations.js"></script>
+        <script src="js/config/waveConfig.js"></script>
+        <script src="js/config/chestLoot.js"></script>
+
+        <!-- Core классы -->
+        <script src="js/core/GameState.js"></script>
+        <script src="js/core/Item.js"></script>
+        <script src="js/core/Hero.js"></script>
+        <script src="js/core/Shop.js"></script>
+        <script src="js/core/Recipe.js"></script>
+        <script src="js/core/Skill.js"></script>
+
+        <!-- Шаблоны UI -->
+        <script src="js/ui/templates/heroCard.js"></script>
+        <script src="js/ui/templates/skillChoice.js"></script>
+        <script src="js/ui/templates/inventory.js"></script>
+        <script src="js/ui/templates/shopItem.js"></script>
+        <script src="js/ui/templates/craftItem.js"></script>
+        <script src="js/ui/templates/notification.js"></script>
+
+        <!-- Классы арены -->
+        <script src="js/arena/GameEntity.js"></script>
+        <script src="js/arena/Chest.js"></script>
+        <script src="js/arena/WaveManager.js"></script>
+        <script src="js/arena/SpriteManager.js"></script>
+        <script src="js/arena/SurvivorsArena.js"></script>
+        <script src="js/arena/ArenaController.js"></script>
+
+        <!-- UI -->
+        <script src="js/ui/UIManager.js"></script>
+        <script src="js/game.js"></script>
+
 </body>
+
 </html>
